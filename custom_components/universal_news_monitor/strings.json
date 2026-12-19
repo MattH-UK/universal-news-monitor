@@ -14,14 +14,20 @@
     },
     "abort": {
       "already_configured": "Universal News Monitor is already configured.",
-      "no_valid_feeds": "At least one valid news feed is required."
+      "no_valid_feeds": "At least one valid news feed is required.",
+      "duplicate_feed": "That feed URL is already configured."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Feed settings",
-        "description": "Add or remove feeds, or change the refresh interval."
+        "description": "Add or remove feeds, or change the refresh interval.",
+        "menu_options": {
+          "feeds": "Manage existing feeds",
+          "add_feed": "Add a news feed",
+          "interval": "Change update interval"
+        }
       },
       "feeds": {
         "title": "Manage feeds",
