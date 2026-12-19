@@ -10,7 +10,6 @@ from homeassistant.core import callback
 from .const import (
     CONF_FEEDS,
     CONF_SCAN_INTERVAL,
-    DEFAULT_FEEDS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MAX_SCAN_INTERVAL,
@@ -21,7 +20,7 @@ _ID_RE = re.compile(r"[^a-z0-9_]+")
 
 
 def _feed_id(name: str) -> str:
-    """Create a readable stable identifier from a feed name."""
+    """Create a readable identifier from a feed name."""
     value = _ID_RE.sub("_", name.lower().strip()).strip("_")
     return value or "feed"
 
@@ -42,10 +41,11 @@ def _normalise_feeds(feeds: list[dict]) -> list[dict]:
         while feed_id in seen_ids:
             feed_id = f"{base_id}_{suffix}"
             suffix += 1
-        if url.rstrip("/") in seen_urls:
+        canonical_url = url.rstrip("/")
+        if canonical_url in seen_urls:
             continue
         seen_ids.add(feed_id)
-        seen_urls.add(url.rstrip("/"))
+        seen_urls.add(canonical_url)
         normalised.append({"id": feed_id, "name": name, "url": url})
     return normalised
 
@@ -60,14 +60,16 @@ class UniversalNewsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
         if user_input is not None:
-            feeds = [
-                {"id": "main", "name": user_input["main_name"].strip(), "url": user_input["main_url"].strip()},
-                {"id": "local", "name": user_input["local_name"].strip(), "url": user_input["local_url"].strip()},
-            ]
-            feeds = _normalise_feeds(feeds)
+            feeds = _normalise_feeds([
+                {"id": "main", "name": user_input["main_name"], "url": user_input["main_url"]},
+                {"id": "local", "name": user_input["local_name"], "url": user_input["local_url"]},
+            ])
             if not feeds:
                 return self.async_abort(reason="no_valid_feeds")
-            return self.async_create_entry(title="Universal News Monitor", data={CONF_FEEDS: feeds})
+            return self.async_create_entry(
+                title="Universal News Monitor",
+                data={CONF_FEEDS: feeds},
+            )
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema({
@@ -82,14 +84,20 @@ class UniversalNewsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry):
         """Return the options flow."""
-        return UniversalNewsOptionsFlow()
+        return UniversalNewsOptionsFlow(config_entry)
 
 
 class UniversalNewsOptionsFlow(config_entries.OptionsFlow):
     """Manage feeds and refresh interval."""
 
-    def __init__(self):
-        self._feeds: list[dict] = []
+    def __init__(self, config_entry):
+        self.config_entry = config_entry
+        self._feeds = list(config_entry.options.get(
+            CONF_FEEDS, config_entry.data.get(CONF_FEEDS, [])
+        ))
+        self._interval = config_entry.options.get(
+            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+        )
 
     async def async_step_init(self, user_input=None):
         """Show feed management menu."""
@@ -99,55 +107,52 @@ class UniversalNewsOptionsFlow(config_entries.OptionsFlow):
         )
 
     async def async_step_feeds(self, user_input=None):
-        """Show existing feeds."""
-        feeds = self.config_entry.options.get(
-            CONF_FEEDS, self.config_entry.data.get(CONF_FEEDS, [])
-        )
+        """Show existing feeds and handle removal."""
         if user_input is not None:
             action = user_input["action"]
             if action == "done":
                 return self.async_create_entry(
-                    title="", data={
-                        CONF_FEEDS: _normalise_feeds(feeds),
-                        CONF_SCAN_INTERVAL: self.config_entry.options.get(
-                            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-                        ),
-                    }
+                    title="",
+                    data={
+                        CONF_FEEDS: _normalise_feeds(self._feeds),
+                        CONF_SCAN_INTERVAL: self._interval,
+                    },
                 )
             if action.startswith("remove:"):
                 remove_id = action.split(":", 1)[1]
-                feeds = [item for item in feeds if item["id"] != remove_id]
-                self.hass.config_entries.async_update_entry(
-                    self.config_entry,
-                    options={**self.config_entry.options, CONF_FEEDS: feeds},
-                )
-                return await self.async_step_feeds()
+                self._feeds = [
+                    item for item in self._feeds if item["id"] != remove_id
+                ]
         choices = {"done": "Save and finish"}
-        choices.update({f"remove:{item['id']}": f"Remove {item['name']}" for item in feeds})
+        choices.update({
+            f"remove:{item['id']}": f"Remove {item['name']}"
+            for item in self._feeds
+        })
         return self.async_show_form(
             step_id="feeds",
-            data_schema=vol.Schema({vol.Required("action", default="done"): vol.In(choices)}),
+            data_schema=vol.Schema({
+                vol.Required("action", default="done"): vol.In(choices)
+            }),
         )
 
     async def async_step_add_feed(self, user_input=None):
         """Add another feed."""
         if user_input is not None:
-            feeds = self.config_entry.options.get(
-                CONF_FEEDS, self.config_entry.data.get(CONF_FEEDS, [])
-            )
-            feeds = list(feeds) + [{
+            new_feed = {
                 "id": _feed_id(user_input["name"]),
                 "name": user_input["name"].strip(),
                 "url": user_input["url"].strip(),
-            }]
-            feeds = _normalise_feeds(feeds)
+            }
+            proposed = _normalise_feeds(self._feeds + [new_feed])
+            if len(proposed) == len(self._feeds):
+                return self.async_abort(reason="duplicate_feed")
+            self._feeds = proposed
             return self.async_create_entry(
-                title="", data={
-                    CONF_FEEDS: feeds,
-                    CONF_SCAN_INTERVAL: self.config_entry.options.get(
-                        CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-                    ),
-                }
+                title="",
+                data={
+                    CONF_FEEDS: self._feeds,
+                    CONF_SCAN_INTERVAL: self._interval,
+                },
             )
         return self.async_show_form(
             step_id="add_feed",
@@ -160,21 +165,22 @@ class UniversalNewsOptionsFlow(config_entries.OptionsFlow):
     async def async_step_interval(self, user_input=None):
         """Change refresh interval."""
         if user_input is not None:
-            feeds = self.config_entry.options.get(
-                CONF_FEEDS, self.config_entry.data.get(CONF_FEEDS, [])
-            )
+            self._interval = user_input[CONF_SCAN_INTERVAL]
             return self.async_create_entry(
-                title="", data={
-                    CONF_FEEDS: feeds,
-                    CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL],
-                }
+                title="",
+                data={
+                    CONF_FEEDS: self._feeds,
+                    CONF_SCAN_INTERVAL: self._interval,
+                },
             )
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         return self.async_show_form(
             step_id="interval",
             data_schema=vol.Schema({
-                vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
-                    vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)
+                vol.Required(
+                    CONF_SCAN_INTERVAL, default=self._interval
+                ): vol.All(
+                    vol.Coerce(int),
+                    vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
                 )
             }),
         )
