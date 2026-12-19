@@ -1,11 +1,14 @@
 # Universal News Monitor
 
-A Home Assistant custom integration that collects multiple RSS and Atom news feeds and exposes each feed as its own sensor.
+A Home Assistant custom integration for collecting multiple RSS and Atom feeds and exposing each feed as its own sensor.
+
+**Despite the name, this isn't limited to news.** You can use it with any publicly accessible, compatible RSS or Atom feed — for example blogs, podcasts, weather updates, sports results, traffic reports, government announcements, software releases, project updates and more. If a service publishes an RSS or Atom feed, Universal News Monitor can be used to bring its latest entries into Home Assistant.
 
 ## Features
 
 - Add as many named feeds as you need.
-- RSS and Atom feed parsing.
+- RSS and Atom feed parsing — suitable for news and many other kinds of regularly updated content.
+- Use feeds from blogs, podcasts, weather services, sports sites, traffic and travel services, government sources, software projects and more.
 - Main and local feeds are configured during initial setup.
 - Add and remove feeds later through the integration options.
 - Independent feed fetching: one unavailable publisher does not block other feeds.
@@ -39,7 +42,19 @@ Other attributes include `feed_name`, `feed_url`, `last_error` and `article_coun
 
 ## Supported feed formats
 
-The integration supports common RSS item feeds and Atom entry feeds. Feed URLs must be publicly reachable over HTTP or HTTPS from Home Assistant.
+The integration supports common RSS item feeds and Atom entry feeds. Atom is the other common feed format alongside RSS.
+
+It is not restricted to news publishers or news articles. The feed's entries are exposed as generic items, so the integration can monitor any type of content published in a compatible feed. For example:
+
+- **Blogs and websites:** new posts and articles.
+- **Podcasts:** newly published episodes (where the podcast provides an RSS feed).
+- **Weather and environment:** forecast updates, alerts and environmental reports.
+- **Sports:** fixtures, results and club updates.
+- **Traffic and travel:** service updates and disruption notices.
+- **Technology:** software releases, changelogs and project updates.
+- **Public services:** government announcements, consultations and local notices.
+
+Feed URLs must be publicly reachable over HTTP or HTTPS from Home Assistant. A service must provide an RSS or Atom feed; this integration does not scrape ordinary webpages or create feeds for services that do not publish them.
 
 ## Example feeds
 
@@ -58,7 +73,7 @@ These are examples, not bundled defaults. Feed availability, content and publish
 
 ## Finding more feeds
 
-Many news organisations and public bodies publish RSS or Atom feeds. Look for an RSS/Atom icon, a “Subscribe” link, or a feed link in the website footer. Some sites publish feeds for individual sections, regions or search results.
+Websites and services across many subjects publish RSS or Atom feeds. Look for an RSS/Atom icon, a “Subscribe” link, or a feed link in the website footer. Some sites publish feeds for individual sections, categories, regions, products or search results.
 
 For example, GOV.UK provides Atom feeds for news and filtered search results. Always use the feed URL supplied by the publisher where possible, and review its terms and attribution requirements before redistribution or commercial use.
 
