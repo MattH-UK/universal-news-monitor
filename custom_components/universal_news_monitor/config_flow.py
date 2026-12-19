@@ -81,9 +81,9 @@ class UniversalNewsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=vol.Schema({
                 vol.Required("main_name", default="Main News"): str,
-                vol.Required("main_url", default="https://feeds.bbci.co.uk/news/uk/rss.xml"): vol.All(str, vol.Match(r"^https?://\\S+$")),
+                vol.Required("main_url", default="https://feeds.bbci.co.uk/news/uk/rss.xml"): vol.All(str, vol.Match(r"^https?://\S+$")),
                 vol.Required("local_name", default="Local News"): str,
-                vol.Required("local_url", default="https://feeds.bbci.co.uk/news/england/stoke_and_staffordshire/rss.xml"): vol.All(str, vol.Match(r"^https?://\\S+$")),
+                vol.Required("local_url", default="https://feeds.bbci.co.uk/news/england/stoke_and_staffordshire/rss.xml"): vol.All(str, vol.Match(r"^https?://\S+$")),
             }),
         )
 
@@ -165,7 +165,7 @@ class UniversalNewsOptionsFlow(config_entries.OptionsFlow):
             step_id="add_feed",
             data_schema=vol.Schema({
                 vol.Required("name"): str,
-                vol.Required("url"): vol.All(str, vol.Match(r"^https?://\\S+$")),
+                vol.Required("url"): vol.All(str, vol.Match(r"^https?://\S+$")),
             }),
         )
 
