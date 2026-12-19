@@ -79,7 +79,7 @@ For example, GOV.UK provides Atom feeds for news and filtered search results. Al
 
 ## Development status
 
-Initial development release (0.1.0). Runtime Home Assistant testing, feed edge-case testing, Hassfest and HACS validation are still required before considering this integration production-ready.
+Initial development release (0.1.0). Hassfest and HACS automated validation have passed. Runtime testing in Home Assistant is now the next step; the integration should still be considered experimental until setup, feed parsing, options changes, reload persistence and outage handling have been tested.
 
 ## License
 
