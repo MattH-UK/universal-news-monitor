@@ -41,9 +41,26 @@ Other attributes include `feed_name`, `feed_url`, `last_error` and `article_coun
 
 The integration supports common RSS item feeds and Atom entry feeds. Feed URLs must be publicly reachable over HTTP or HTTPS from Home Assistant.
 
-## Feed directory
+## Example feeds
 
-Feed URLs are provided by their respective publishers. Check the publisher's website for its official RSS or Atom links and review its terms and attribution requirements before redistribution or commercial use.
+The following public feeds demonstrate both supported formats. Copy the URL into the feed URL field when adding a feed.
+
+| Region | Format | Feed | URL |
+|---|---|---|---|
+| United Kingdom | RSS | BBC News – UK | `https://feeds.bbci.co.uk/news/uk/rss.xml` |
+| United States | RSS | NPR – Top Stories | `https://feeds.npr.org/1001/rss.xml` |
+| United Kingdom | Atom | GOV.UK – News and communications | `https://www.gov.uk/search/news-and-communications.atom` |
+| United States | Atom | Google News – US top stories | `https://news.google.com/atom?hl=en-US&gl=US&ceid=US%3Aen&oc=11` |
+
+The Google News URL is configured for US English editions (`hl=en-US`, `gl=US`, `ceid=US:en`). Google News results are aggregated from multiple publishers.
+
+These are examples, not bundled defaults. Feed availability, content and publisher terms can change; check the source website if a feed stops updating.
+
+## Finding more feeds
+
+Many news organisations and public bodies publish RSS or Atom feeds. Look for an RSS/Atom icon, a “Subscribe” link, or a feed link in the website footer. Some sites publish feeds for individual sections, regions or search results.
+
+For example, GOV.UK provides Atom feeds for news and filtered search results. Always use the feed URL supplied by the publisher where possible, and review its terms and attribution requirements before redistribution or commercial use.
 
 ## Development status
 
