@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Universal News Monitor",
+        "description": "Choose your main and local news feeds. You can add more feeds after setup.",
+        "data": {
+          "main_name": "Main feed name",
+          "main_url": "Main RSS or Atom feed URL",
+          "local_name": "Local feed name",
+          "local_url": "Local RSS or Atom feed URL"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Universal News Monitor is already configured.",
+      "no_valid_feeds": "At least one valid news feed is required."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Feed settings",
+        "description": "Add or remove feeds, or change the refresh interval."
+      },
+      "feeds": {
+        "title": "Manage feeds",
+        "description": "Choose a feed to remove, or save and finish.",
+        "data": {
+          "action": "Feed action"
+        }
+      },
+      "add_feed": {
+        "title": "Add a news feed",
+        "description": "Enter a name and an RSS or Atom feed URL.",
+        "data": {
+          "name": "Feed name",
+          "url": "Feed URL"
+        }
+      },
+      "interval": {
+        "title": "Update interval",
+        "description": "Choose how often all feeds are refreshed.",
+        "data": {
+          "scan_interval": "Update interval (minutes)"
+        }
+      }
+    }
+  }
+}
