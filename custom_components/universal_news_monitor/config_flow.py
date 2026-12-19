@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urlparse
+
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -33,7 +35,12 @@ def _normalise_feeds(feeds: list[dict]) -> list[dict]:
     for raw in feeds:
         name = str(raw.get("name", "")).strip()
         url = str(raw.get("url", "")).strip()
-        if not name or not url or not url.startswith(("https://", "http://")):
+        parsed_url = urlparse(url)
+        if (
+            not name
+            or parsed_url.scheme not in {"http", "https"}
+            or not parsed_url.netloc
+        ):
             continue
         feed_id = str(raw.get("id") or _feed_id(name)).strip()
         base_id = feed_id
@@ -118,16 +125,17 @@ class UniversalNewsOptionsFlow(config_entries.OptionsFlow):
                         CONF_SCAN_INTERVAL: self._interval,
                     },
                 )
-            if action.startswith("remove:"):
+            if action.startswith("remove:") and len(self._feeds) > 1:
                 remove_id = action.split(":", 1)[1]
                 self._feeds = [
                     item for item in self._feeds if item["id"] != remove_id
                 ]
         choices = {"done": "Save and finish"}
-        choices.update({
-            f"remove:{item['id']}": f"Remove {item['name']}"
-            for item in self._feeds
-        })
+        if len(self._feeds) > 1:
+            choices.update({
+                f"remove:{item['id']}": f"Remove {item['name']}"
+                for item in self._feeds
+            })
         return self.async_show_form(
             step_id="feeds",
             data_schema=vol.Schema({
