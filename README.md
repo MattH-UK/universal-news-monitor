@@ -79,7 +79,7 @@ For example, GOV.UK provides Atom feeds for news and filtered search results. Al
 
 ## Development status
 
-Initial development release (0.1.0). Hassfest and HACS automated validation have passed. Runtime testing in Home Assistant is now the next step; the integration should still be considered experimental until setup, feed parsing, options changes, reload persistence and outage handling have been tested.
+Initial development release (0.1.0). Hassfest and HACS automated validation have passed. Runtime testing on Home Assistant Core 2026.12.2 has confirmed RSS and Atom feed retrieval, adding and removing feeds, independent per-feed sensors, and configuration persistence across a Home Assistant restart. The integration is still an early release; additional testing across Home Assistant versions and different publishers is encouraged.
 
 ## License
 
